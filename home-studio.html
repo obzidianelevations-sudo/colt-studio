@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colt Firm Home Studio</title>
+<title>Stamped Plans Home Studio</title>
 <style>
 :root{--a:#d9a441;--bg:#0f1318;--p:#171d25;--t:#e8edf3;--m:#8b97a6;--b:#262f3a}
 *{box-sizing:border-box}body{margin:0;font:13px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--t)}
@@ -28,7 +28,7 @@ button{background:var(--a);color:#111;border:0;border-radius:6px;padding:9px 10p
 </style></head><body>
 <div class="app">
 <aside class="l">
- <h1>Colt Firm Home Studio</h1><div class="sub">Design a steel-frame home or shop, see it in 3D and get a live system-by-system cost.</div>
+ <h1>Stamped Plans Home Studio</h1><div class="sub">Design a steel-frame home or shop, see it in 3D and get a live system-by-system cost.</div>
  <h2>1 · Steel system</h2>
  <div class="seg" id="sysSeg"></div>
  <div class="row"><label>Building model (sets $/sf)</label><select id="mdl"></select></div>
@@ -60,12 +60,12 @@ button{background:var(--a);color:#111;border:0;border-radius:6px;padding:9px 10p
 <aside class="r">
  <h2 style="margin-top:0">Estimate</h2><div class="kpis" id="kpis"></div><div id="warns"></div>
  <h2>Systems <span class="sub">(click a row for line items)</span></h2><div id="sysList"></div>
- <button id="sub" style="width:100%;margin-top:12px;padding:12px;font-size:14px">Send my design to The Colt Firm</button>
+ <button id="sub" style="width:100%;margin-top:12px;padding:12px;font-size:14px">Send my design to Stamped Plans</button>
  <button class="g" id="cp" style="margin-top:6px">Copy scope</button> <button class="g" id="pr" style="margin-top:6px">Print</button>
  <div class="fine">Preliminary estimate, not final engineering. Quantities come from the layout; the breakdown by system is approximate. The final quote is set by your sales professional.</div>
 </aside></div>
 <div id="md"><div>
- <h1>Your details</h1><div class="sub">We will send your design, scope and estimate to The Colt Firm. A specialist will contact you with a final quote.</div>
+ <h1>Your details</h1><div class="sub">We will send your design, scope and estimate to Stamped Plans. A specialist will contact you with a final quote.</div>
  <div class="row"><label>Client name *</label><input id="cn"></div>
  <div class="two"><div class="row"><label>Email *</label><input id="ce" type="email"></div><div class="row"><label>Phone *</label><input id="cph" type="tel"></div></div>
  <div class="row"><label>Physical address (street) *</label><input id="ca"></div>
@@ -231,7 +231,7 @@ $('ok').onclick=async()=>{const m=$('qmsg'),g=id=>$(id).value.trim();const parts
   system:G.c.short,scope_text:$('sowText').value,spec:{plan:$('plan').value,width:G.W,length:G.L,eave:G.E,pitch:G.pitch,porch:G.pd,exterior:$('ext').value,interior:$('int').value,brick:G.brick,model:K.model,total:Math.round(K.total)},price:Math.round(K.total)};
  m.textContent='Submitting...';$('ok').disabled=true;
  if(!(window.SCOPE_API||C.api)){m.textContent='Online submission opens soon. Please contact The Colt Firm to get your quote.';$('ok').disabled=false;return}try{const r=await fetch(window.SCOPE_API||C.api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();
-  if(j.ok){m.textContent='Thank you. Your design was sent to The Colt Firm and a specialist will contact you.';$('ok').style.display='none';$('cx').textContent='Close'}else m.textContent='Could not submit: '+(j.error||r.status)}
+  if(j.ok){m.textContent='Thank you. Your design was sent to Stamped Plans and a specialist will contact you.';$('ok').style.display='none';$('cx').textContent='Close'}else m.textContent='Could not submit: '+(j.error||r.status)}
  catch(e){m.textContent='Could not send right now. Nothing was saved, please try again.'}$('ok').disabled=false};
 // ---- init (+ URL presets by element id / sys)
 const qs=new URLSearchParams(location.search);if(qs.get('sys')){const r=document.querySelector(`input[name=sys][value="${qs.get('sys')}"]`);if(r)r.checked=true}
