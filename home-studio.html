@@ -230,7 +230,7 @@ $('ok').onclick=async()=>{const m=$('qmsg'),g=id=>$(id).value.trim();const parts
  const G=window.__g,K=window.__k;const body={first_name:first,last_name:last,email:g('ce'),phone:g('cph'),address1:g('ca'),city:g('cci'),state:g('cs'),postal_code:g('cz'),website:$('qhp').value,
   system:G.c.short,scope_text:$('sowText').value,spec:{plan:$('plan').value,width:G.W,length:G.L,eave:G.E,pitch:G.pitch,porch:G.pd,exterior:$('ext').value,interior:$('int').value,brick:G.brick,model:K.model,total:Math.round(K.total)},price:Math.round(K.total)};
  m.textContent='Submitting...';$('ok').disabled=true;
- if(!(window.SCOPE_API||C.api)){m.textContent='Online submission opens soon. Please contact The Colt Firm to get your quote.';$('ok').disabled=false;return}try{const r=await fetch(window.SCOPE_API||C.api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();
+ if(!(window.SCOPE_API||C.api)){m.textContent='Online submission opens soon. Please contact Stamped Plans to get your quote.';$('ok').disabled=false;return}try{const r=await fetch(window.SCOPE_API||C.api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();
   if(j.ok){m.textContent='Thank you. Your design was sent to Stamped Plans and a specialist will contact you.';$('ok').style.display='none';$('cx').textContent='Close'}else m.textContent='Could not submit: '+(j.error||r.status)}
  catch(e){m.textContent='Could not send right now. Nothing was saved, please try again.'}$('ok').disabled=false};
 // ---- init (+ URL presets by element id / sys)
