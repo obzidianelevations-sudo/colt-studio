@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Red Iron Barndominium Scope Builder</title>
+<style>
+:root{--a:#c4412b;--bg:#0f1318;--p:#171d25;--t:#e8edf3;--m:#8b97a6;--b:#262f3a}
+*{box-sizing:border-box}body{margin:0;font:14px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--t)}
+.app{display:grid;grid-template-columns:330px 1fr 320px;height:100vh;min-height:620px}
+@media(max-width:1000px){.app{grid-template-columns:1fr;height:auto}#view{height:60vh}}
+aside{background:var(--p);padding:14px;overflow:auto;border-right:1px solid var(--b)}aside.r{border-left:1px solid var(--b);border-right:0}
+h1{font-size:16px;margin:0 0 4px}h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--a);margin:16px 0 6px}
+.sub{color:var(--m);font-size:12px}.row{margin:8px 0}.row label{display:flex;justify-content:space-between;color:var(--m);font-size:12px}
+.row label b{color:var(--t)}input[type=range]{width:100%;accent-color:var(--a)}
+select,input[type=number],input[type=color],#md input{width:100%;background:#0f1318;color:var(--t);border:1px solid var(--b);border-radius:6px;padding:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#view{position:relative;background:linear-gradient(#a9c4e0,#e8eef4)}#view canvas{display:block}
+.hint{position:absolute;left:10px;bottom:8px;font-size:11px;color:#34445a;background:#fffa;padding:2px 6px;border-radius:4px}
+.stat{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--b)}.stat b{color:var(--a)}
+.warn{background:#3a2a10;border:1px solid #7a5a1c;color:#ffd58a;padding:6px 8px;border-radius:6px;margin:6px 0;font-size:12px}
+.ok{color:#7fd69a;font-size:12px}
+button{background:var(--a);color:#fff;border:0;border-radius:6px;padding:8px 10px;font-weight:600;cursor:pointer;margin:4px 4px 0 0}
+button.g{background:#2a3441}pre{white-space:pre-wrap;background:#0f1318;border:1px solid var(--b);border-radius:6px;padding:8px;font-size:11px;max-height:260px;overflow:auto}
+.fine{color:var(--m);font-size:11px;margin-top:10px}
+@media print{aside.l,#view{display:none}.app{display:block}aside.r{border:0;background:#fff;color:#000}pre{max-height:none;border:0;background:#fff}}
+</style></head><body>
+<div class="app">
+<aside class="l">
+ <h1>Red Iron Barndominium Scope Builder</h1><div class="sub">Set the footprint and options; the 3D model, areas and scope of work update live.</div>
+ <h2>Size</h2>
+ <div class="row"><label>Width (ft)<b id="vw"></b></label><input type="range" id="w"></div>
+ <div class="row"><label>Length (ft)<b id="vl"></b></label><input type="range" id="l"></div>
+ <div class="row"><label>Eave height (ft)<b id="ve"></b></label><input type="range" id="e"></div>
+ <div class="row" id="pitchRow"><label>Roof pitch (x:12)<b id="vp"></b></label><input type="range" id="p"></div>
+ <div class="row" id="mdRow"><label>Building model (sets $/sf)</label><select id="mdl"></select></div>
+ <div class="two"><div class="row"><label>Lean-to width (ft)</label><input type="number" id="ltw" min="0" max="40" value="0"></div><div class="row"><label>Lean-to length (ft)</label><input type="number" id="ltl" min="0" max="300" value="0"></div></div>
+ <div class="row"><label>Roof style</label><select id="rs"></select></div>
+ <div class="row" id="gaugeRow"><label>Frame gauge</label><select id="g"></select></div>
+ <h2>Barndominium layout</h2>
+ <div class="row"><label>Living section length (ft)<b id="vliv"></b></label><input type="range" id="liv"></div>
+ <div class="sub">Remainder is shop / storage. A partition wall is drawn between.</div>
+ <h2>Openings</h2>
+ <div class="two"><div class="row"><label>Overhead doors</label><input type="number" id="oh" min="0" max="12" value="2"></div>
+ <div class="row"><label>Walk doors</label><input type="number" id="wd" min="0" max="12" value="2"></div></div>
+ <div class="two"><div class="row"><label>Overhead size</label><select id="ohs"><option>10x10</option><option selected>12x12</option><option>12x14</option><option>14x14</option><option>16x14</option><option>16x16</option><option>20x14</option><option>20x16</option></select></div>
+ <div class="row"><label>Windows (3x4)</label><input type="number" id="wn" min="0" max="40" value="6"></div></div>
+ <h2>Specification</h2>
+ <div class="row" id="frRow"><label>Frame</label><select id="fr"></select></div>
+ <div class="two"><div class="row"><label>Panel gauge / finish</label><input id="pn" placeholder="e.g. 24 ga Galvalume"></div>
+ <div class="row"><label>Roof insulation</label><input id="ri" placeholder="e.g. R-36"></div></div>
+ <div class="two"><div class="row"><label>Overhead door operator</label><select id="op"><option>Not specified</option><option>Manual</option><option>Motorized</option></select></div>
+ <div class="row"><label>Window type</label><select id="wt"><option>Standard</option><option>Insulated</option></select></div></div>
+ <div class="two"><div class="row"><label>Project location (state)</label><input id="loc" placeholder="e.g. Utah"></div><div class="row"><label>Erection</label><select id="er"><option>Not specified</option><option>Included</option><option>Not included (supply only)</option></select></div></div>
+ <div class="row" id="ccRow"><label>Concrete &amp; foundation</label><select id="cc"><option>Not included</option><option>Included</option></select></div>
+ <div class="row"><label>Notes</label><input id="nt" placeholder="Anything else for the scope"></div>
+ <div style="display:none"><h2>Rate for this quote</h2><div class="row"><label>Override $/sf (blank = model rate)</label><input type="number" id="ro" min="0" step="any"></div>
+ <h2>Extras pricing ($)</h2><div class="sub">Added on top of the per-sq-ft base. Leave blank until priced.</div>
+ <div class="two"><div class="row"><label>Per overhead door</label><input type="number" id="x_oh" min="0"></div><div class="row"><label>Per walk door</label><input type="number" id="x_wd" min="0"></div></div>
+ <div class="two"><div class="row"><label>Per window</label><input type="number" id="x_wn" min="0"></div><div class="row"><label>Roof insul. per roof sf</label><input type="number" id="x_ins" min="0" step="any"></div></div>
+ <div class="two"><div class="row"><label>Other extras (lump sum)</label><input type="number" id="x_oth" min="0"></div><div class="row"><label>Load / gauge upcharge</label><input type="number" id="x_ld" min="0"></div></div></div>
+ <h2>Colors</h2>
+ <div class="two"><div class="row"><label>Walls</label><input type="color" id="cw" value="#d8d2c4"></div><div class="row"><label>Roof</label><input type="color" id="cr" value="#3b4a5a"></div></div>
+ <div class="row"><label>Trim / doors</label><input type="color" id="ct" value="#7a2f26"></div>
+ <h2>Loads</h2>
+ <div class="two"><div class="row"><label>Wind (mph)</label><input type="number" id="wind" list="wl" min="0"></div><div class="row"><label>Ground snow (psf)</label><input type="number" id="snow" list="sl" min="0" step="any"></div><datalist id="wl"></datalist><datalist id="sl"></datalist></div>
+</aside>
+<div id="view"><div class="hint">Drag to orbit · scroll to zoom · right-drag to pan</div></div>
+<aside class="r">
+ <h2 style="margin-top:0">Summary</h2><div id="stats"></div><div id="warns"></div>
+ <h2>Scope of work</h2><pre id="sow"></pre>
+ <button id="sub" style="width:100%;font-size:15px;padding:12px">Send my design to The Colt Firm</button><button class="g" id="cp">Copy scope</button><button class="g" id="pr">Print / PDF</button>
+ <div class="fine">Preliminary sales visualization, not final engineering. Price is a rough estimate at the model rate per sq ft of footprint<span id="rt"></span>; the final quote is set by your sales professional. Final design and engineering by The Colt Firm.</div>
+</aside></div>
+<div id="md" style="display:none;position:fixed;inset:0;background:#000a;z-index:9;align-items:center;justify-content:center">
+ <div style="background:var(--p);border:1px solid var(--b);border-radius:10px;padding:18px;width:min(440px,94vw)">
+ <h1>Your details</h1><div class="sub">We will send your design, scope and estimate to The Colt Firm. A specialist will contact you with a final quote.</div>
+ <div class="row"><label>Client name *</label><input id="cn" autocomplete="off"></div>
+ <div class="two"><div class="row"><label>Email *</label><input id="ce" type="email"></div><div class="row"><label>Phone *</label><input id="cph" type="tel"></div></div>
+ <div class="row"><label>Physical address (street) *</label><input id="ca"></div>
+ <div class="two"><div class="row"><label>City</label><input id="cc"></div><div class="two"><div class="row"><label>State</label><input id="cs" maxlength="2"></div><div class="row"><label>ZIP</label><input id="cz"></div></div></div>
+ 
+ <input id="qhp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px">
+ <div id="qmsg" class="sub" style="min-height:18px;margin-top:8px"></div>
+ <button id="ok">Submit</button><button class="g" id="cx">Cancel</button></div></div>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const C={"title": "Red Iron Barndominium Scope Builder", "short": "Red Iron", "accent": "#c4412b", "width": {"min": 20, "max": 120, "step": 2, "default": 50, "stretch_max": 150}, "length": {"min": 20, "max": 500, "step": 5, "default": 80}, "eave": {"min": 10, "max": 30, "step": 1, "default": 14}, "pitch": {"min": 0.5, "max": 6, "step": 0.5, "default": 2}, "bay": {"min": 20, "max": 30, "default": 25}, "gauge": null, "roofStyles": ["Gable", "Single Slope"], "wind": [115, 130, 150, 170], "snowPsf": [10, 20, 30, 40, 60, 80], "rate": 20, "models": [{"name": "Factory-direct promotional kit", "low": 10, "high": 14, "rate": 12.0}, {"name": "Agricultural / storage building", "low": 12, "high": 18, "rate": 15.0}, {"name": "Standard commercial PEMB", "low": 15, "high": 25, "rate": 20.0}, {"name": "Residential barndominium", "low": 18, "high": 28, "rate": 23.0}, {"name": "High-wind / hurricane-rated", "low": 20, "high": 35, "rate": 27.5}, {"name": "Heavy industrial / specialty", "low": 35, "high": 55, "rate": 45.0}], "frames": ["Clear span rigid frame", "Multi-span rigid frame"], "defaultModel": 2, "addons": [{"id": "erection", "name": "Steel erection labor", "low": 6, "high": 15}, {"id": "concrete", "name": "Concrete & foundation", "low": 5, "high": 12}], "api": ""};
+const $=id=>document.getElementById(id);
+function setR(id,c,v){const e=$(id);e.min=c.min;e.max=c.max;e.step=c.step;e.value=v??c.default}
+setR('w',C.width);setR('l',C.length);setR('e',C.eave);setR('p',C.pitch);
+$('pitchRow').style.display=C.pitch.min===C.pitch.max?'none':'';
+$('rs').innerHTML=C.roofStyles.map(s=>`<option>${s}</option>`).join('');
+$('fr').innerHTML=(C.frames||['Standard frame']).map(s=>`<option>${s}</option>`).join('');if(!C.frames)$('frRow').style.display='none';
+if(C.gauge){$('g').innerHTML=C.gauge.map(s=>`<option>${s}</option>`).join('')}else $('gaugeRow').style.display='none';
+$('wl').innerHTML=C.wind.map(s=>`<option value="${s}">`).join('');$('wind').value=C.wind[0];
+$('sl').innerHTML=C.snowPsf.map(s=>`<option value="${s}">`).join('');
+$('mdl').innerHTML=C.models.map((m,i)=>`<option value="${i}">${m.name} - ${m.low!=null&&m.low!==m.high?'$'+m.low+'-'+m.high:'$'+m.rate}/sf</option>`).join('');
+if(C.defaultModel!=null)$('mdl').value=C.defaultModel;
+if(C.models.length<2)$('mdRow').style.display='none';
+if(!C.addons)$('ccRow').style.display='none';
+const rateOf=()=>(+$('ro').value>0?+$('ro').value:C.models[+$('mdl').value||0].rate), modelOf=()=>C.models[+$('mdl').value||0].name+(+$('ro').value>0?' (custom rate)':'');
+const view=$('view');
+const R=new THREE.WebGLRenderer({antialias:true});R.shadowMap.enabled=true;view.appendChild(R.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color(0xcfdceb);
+const cam=new THREE.PerspectiveCamera(45,1,1,5000);cam.position.set(90,60,110);
+const oc=new OrbitControls(cam,R.domElement);oc.maxPolarAngle=Math.PI*0.495;
+S.add(new THREE.HemisphereLight(0xffffff,0x778899,.9));
+const sun=new THREE.DirectionalLight(0xffffff,.9);sun.position.set(80,150,60);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-300,right:300,top:300,bottom:-300,far:700});S.add(sun);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(2000,2000),new THREE.MeshStandardMaterial({color:0x8aa070}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;S.add(ground);
+const grid=new THREE.GridHelper(2000,200,0x6b8060,0x7c9270);grid.position.y=.02;S.add(grid);
+let G=new THREE.Group();S.add(G);
+function resize(){const w=view.clientWidth,h=view.clientHeight;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);
+const N=id=>+$(id).value;
+const state=()=>({system:C.short,model:modelOf(),rate:rateOf(),model:modelOf(),rate:rateOf(),width:N('w'),length:N('l'),eave:N('e'),pitch:N('p'),roofStyle:$('rs').value,gauge:C.gauge?+$('g').value:null,
+ living:N('liv'),overheadDoors:N('oh'),overheadSize:$('ohs').value,walkDoors:N('wd'),windows:N('wn'),
+ wind:+$('wind').value,snow:$('snow').value===''?null:+$('snow').value,frame:C.frames?$('fr').value:null,panel:$('pn').value.trim(),roofInsulation:$('ri').value.trim(),doorOperator:$('op').value,windowType:$('wt').value,leanW:N('ltw'),leanL:N('ltl'),notes:$('nt').value.trim(),location:$('loc').value.trim(),erection:$('er').value,concrete:C.addons?$('cc').value:null,extrasUnit:{overheadDoor:+$('x_oh').value||0,walkDoor:+$('x_wd').value||0,window:+$('x_wn').value||0,roofInsulationPerSf:+$('x_ins').value||0,other:+$('x_oth').value||0,loadGauge:+$('x_ld').value||0},colors:{walls:$('cw').value,roof:$('cr').value,trim:$('ct').value}});
+function box(w,h,d,col,x,y,z,sh=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:col}));m.position.set(x,y,z);m.castShadow=sh;m.receiveShadow=true;G.add(m);return m}
+function calc(s){
+ const {width:W,length:L,eave:E}=s;const slope=s.roofStyle==='Single Slope';
+ const rise=slope?W*s.pitch/12:(W/2)*s.pitch/12;const ridge=E+rise;
+ const area=W*L;const bays=Math.max(1,Math.round(L/C.bay.default));const bayW=L/bays;
+ const roofSlopeLen=slope?Math.hypot(W,rise):2*Math.hypot(W/2,rise);const roofArea=roofSlopeLen*L+s.leanW*s.leanL*1.01;
+ const gableEnd=slope?W*(E+rise/2):W*E+W*rise/2;
+ const ohSz=s.overheadSize.split('x').map(Number);
+ const open=s.overheadDoors*ohSz[0]*ohSz[1]+s.walkDoors*21+s.windows*12;
+ const wallGross=2*L*E+2*gableEnd;const wall=Math.max(0,wallGross-open);
+ const lt=s.leanW*s.leanL;const mdl=C.models[+$('mdl').value||0],ovr=+$('ro').value>0;
+ let lo=ovr?rateOf():(mdl.low??mdl.rate),hi=ovr?rateOf():(mdl.high??mdl.rate);const adds=[];
+ if(!ovr&&C.addons)for(const a of C.addons){if((a.id==='erection'&&s.erection==='Included')||(a.id==='concrete'&&s.concrete==='Included')){lo+=a.low;hi+=a.high;adds.push(a.name)}}
+ const base=(area+lt)*((lo+hi)/2);const xu=s.extrasUnit;
+ const extras=s.overheadDoors*xu.overheadDoor+s.walkDoors*xu.walkDoor+s.windows*xu.window+(s.roofInsulation?roofArea*xu.roofInsulationPerSf:0)+xu.other+xu.loadGauge;
+ const price=base+extras;const low=(area+lt)*lo+extras,high=(area+lt)*hi+extras;
+ const warns=[];
+ if(W>C.width.max)warns.push(`Width ${W}' is beyond the standard ${C.width.max}' envelope: engineering review required.`);
+ if(s.system==='Tubular'){ if(L>36&&s.roofStyle!=='Vertical')warns.push("Lengths over 36' require a Vertical roof style on tubular buildings.");
+  if(W>30)warns.push("Over 30' wide is commercial (wide-span) tubular: confirm with engineering.");}
+ if(s.system==='Cold-Formed'&&W>60)warns.push("Cold-formed spans over 60' may need extra frame lines/interior columns.");
+ if(s.living>L)warns.push('Living section is longer than the building.');
+ if(Math.ceil(s.overheadDoors/2)*(ohSz[0]+3)>L)warns.push('Overhead doors will not fit along the sidewalls.');
+ if(ohSz[1]>=s.eave)warns.push('Overhead door height is at or above the eave height.');
+ 
+ if(s.windowType==='Insulated'&&s.windows===0)warns.push('Insulated windows requested but quantity is 0.');
+ return {low,high,lo,hi,adds,lt,rise,ridge,area,bays,bayW,roofArea,wall,open,price,base,extras,warns,slope,ohSz};
+}
+function build(){
+ const s=state(),k=calc(s);const {width:W,length:L,eave:E}=s;
+ S.remove(G);G=new THREE.Group();S.add(G);
+ const wallC=s.colors.walls,roofC=s.colors.roof,trimC=s.colors.trim;
+ const t=.5;
+ box(L,E,t,wallC,0,E/2,W/2);box(L,E,t,wallC,0,E/2,-W/2);
+ // end walls with gable/slope profile
+ const sh=new THREE.Shape();
+ if(k.slope){sh.moveTo(-W/2,0);sh.lineTo(W/2,0);sh.lineTo(W/2,E+k.rise);sh.lineTo(-W/2,E);}
+ else{sh.moveTo(-W/2,0);sh.lineTo(W/2,0);sh.lineTo(W/2,E);sh.lineTo(0,E+k.rise);sh.lineTo(-W/2,E);}
+ sh.lineTo(-W/2,0);
+ for(const sx of[-1,1]){const g=new THREE.ExtrudeGeometry(sh,{depth:t,bevelEnabled:false});
+  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:wallC}));m.rotation.y=Math.PI/2;m.position.set(sx*L/2-(sx>0?0:-0)+(sx>0?-0:0)-(sx>0?t:0)+(sx>0?t:0),0,0);
+  m.position.x=sx*L/2+(sx>0?0:-t)-(sx>0?0:0);m.castShadow=true;G.add(m);}
+ // roof
+ const mat=new THREE.MeshStandardMaterial({color:roofC,side:THREE.DoubleSide});
+ const ov=1.2;
+ function plane(x0,y0,x1,y1){const len=Math.hypot(x1-x0,y1-y0);const m=new THREE.Mesh(new THREE.BoxGeometry(L+2*ov,.35,len+(s.roofStyle==='Boxed Eave'?0:1.5)),mat);
+  m.position.set(0,(y0+y1)/2+.2,(x0+x1)/2);m.rotation.x=-Math.atan2(y1-y0,x1-x0);m.castShadow=true;G.add(m)}
+ if(k.slope){plane(-W/2,E+k.rise,W/2,E);}else{plane(-W/2,E,0,E+k.rise);plane(0,E+k.rise,W/2,E);}
+ if(s.leanW>0&&s.leanL>0){const lw=s.leanW,ll=s.leanL,drop=lw*Math.max(s.pitch,1)/12,lh=Math.max(E-drop,6);
+  const m=new THREE.Mesh(new THREE.BoxGeometry(ll+2,.35,Math.hypot(lw,E-lh)+1),mat);m.position.set(0,(E+lh)/2+.2,W/2+lw/2);m.rotation.x=Math.atan2(E-lh,lw);m.castShadow=true;G.add(m);
+  for(let i=0;i<=Math.max(1,Math.round(ll/10));i++){const x=-ll/2+i*ll/Math.max(1,Math.round(ll/10));box(.5,lh,.5,0x555d66,x,lh/2,W/2+lw,false)}
+  box(ll,.1,lw,0xbdb7a8,0,.1,W/2+lw/2,false)}
+ // red-iron / frame lines
+ const fc=0x555d66;
+ for(let i=0;i<=k.bays;i++){const x=-L/2+i*k.bayW;
+  box(.4,E,.4,fc,x,E/2,W/2-.4,false);box(.4,E,.4,fc,x,E/2,-W/2+.4,false);}
+ // partition
+ if(s.living>0&&s.living<L){const px=-L/2+s.living;box(.3,E,W-1,0xb99a6b,px,E/2,0,false);
+  box(s.living,.1,W-1,0xc8b48a,-L/2+s.living/2,.1,0,false);}
+ // doors on west end wall (x=-L/2): overhead; walk doors + windows on south wall (z=W/2)
+ const [dw,dh]=k.ohSz;const od=s.overheadDoors;const wd=s.walkDoors;
+ const endFit=od*(dw+3)<=W;
+ if(endFit){for(let i=0;i<od;i++){const z=-W/2+(i+1)*W/(od+1);box(.3,dh,dw,trimC,-L/2-.3,dh/2,z,false)}
+  for(let i=0;i<wd;i++){const x=-L/2+(i+1)*L/(wd+1)+L*.03;box(3,7,.3,trimC,x,3.5,W/2+.3,false)}}
+ else{const n1=Math.ceil(od/2),n2=od-n1;
+  for(const [n,side] of [[n1,1],[n2,-1]])for(let i=0;i<n;i++){const x=-L/2+(i+.5)*L/n;box(dw,dh,.3,trimC,x,dh/2,side*(W/2+.3),false)}
+  for(let i=0;i<wd;i++){const z=-W/2+(i+1)*W/(wd+1);box(.3,7,3,trimC,L/2+.3,3.5,z,false)}}
+ const wn=s.windows;for(let i=0;i<wn;i++){const x=-L/2+(i+.5)*L/Math.max(wn,1);const side=i%2?-1:1;box(3,4,.3,0x2b3a4a,x,E>9?5.5:4.5,side*(W/2+.3),false)}
+ const sp=Math.max(W,L,E*3);oc.target.set(0,E/2,0);
+ if(!build.fit){cam.position.set(L*.7+40,E*2+W*.5,W*1.2+60);build.fit=1}
+ oc.update();
+ // UI
+ $('vw').textContent=W+"'";$('vl').textContent=L+"'";$('ve').textContent=E+"'";$('vp').textContent=s.pitch+':12';$('vliv').textContent=s.living+"'";
+ const f=(n,d=0)=>n.toLocaleString(undefined,{maximumFractionDigits:d});
+ $('stats').innerHTML=[['Footprint',`${W}' x ${L}' = ${f(k.area)} sf`],...(k.lt>0?[['Lean-to',`${s.leanW}' x ${s.leanL}' = ${f(k.lt)} sf`],['Total area',`${f(k.area+k.lt)} sf`]]:[]),['Living area',`${f(W*s.living)} sf`],['Shop / storage',`${f(W*(L-s.living))} sf`],
+  ['Eave / ridge',`${E}' / ${f(k.ridge,1)}'`],['Frame lines',`${k.bays+1} @ ${f(k.bayW,1)}' o.c.`],['Roof panel area',`${f(k.roofArea)} sf`],
+  ['Wall panel area (net)',`${f(k.wall)} sf`],['Model / rate',`${modelOf()} · $${k.lo===k.hi?k.lo:k.lo+'-'+k.hi} / sf`],['Base ('+f(k.area+k.lt)+' sf)',`$${f(k.base)}`],['Extras',`$${f(k.extras)}`],['Est. total'+(k.low!==k.high?' (mid)':''),`$${f(k.price)}`],...(k.low!==k.high?[['Range',`$${f(k.low)} - $${f(k.high)}`]]:[])].map(([a,b])=>`<div class="stat"><span>${a}</span><b>${b}</b></div>`).join('');
+ $('warns').innerHTML=k.warns.length?k.warns.map(w=>`<div class="warn">${w}</div>`).join(''):'<div class="ok">Within standard envelope.</div>';
+ $('sow').textContent=sow(s,k,f);
+ window.__state={s,k};
+}
+function sow(s,k,f){return [
+`SCOPE OF WORK - ${C.title}`,
+`System: ${s.system} steel (${modelOf()} model)${s.gauge?`, ${s.gauge} ga frame`:''}`,
+`Building: ${s.width}' W x ${s.length}' L x ${s.eave}' eave (${f(k.area)} sf), ${s.roofStyle} roof${C.pitch.min===C.pitch.max?'':' @ '+s.pitch+':12'}, ridge ${f(k.ridge,1)}'.`,
+...(k.lt>0?[`Lean-to: ${s.leanW}' x ${s.leanL}' (${f(k.lt)} sf) attached to the building sidewall, single-slope roof; total ${f(k.area+k.lt)} sf.`]:[]),
+`Frame: ${s.frame?s.frame+', ':''}${k.bays+1} frame lines at ${f(k.bayW,1)}' bays.`,
+...(s.panel?[`Panels: ${s.panel}.`]:[]),...(s.roofInsulation?[`Roof insulation: ${s.roofInsulation}.`]:[]),
+s.living>0?`Layout: ${s.living}' living section (${f(s.width*s.living)} sf) + ${s.length-s.living}' shop/storage (${f(s.width*(s.length-s.living))} sf), partition wall between.`:`Layout: open ${s.frame?s.frame.toLowerCase().replace('rigid frame','')+'':''}interior, no living section (${f(k.area)} sf).`,
+`Openings: ${s.overheadDoors} ${s.doorOperator==='Not specified'?'':s.doorOperator.toLowerCase()+' '}overhead doors ${s.overheadSize}, ${s.walkDoors} walk doors 3'x7', ${s.windows} ${s.windowType.toLowerCase()} windows 3'x4'.`,
+...(s.notes?['Notes: '+s.notes]:[]),
+`Panel areas: ${f(k.roofArea)} sf roof, ${f(k.wall)} sf wall (net of openings).`,
+`Design loads (requested): ${s.wind} mph wind, ${s.snow===null?'ground snow not specified':s.snow+' psf ground snow'} - final loads per local code and site.`,
+`Colors: walls ${s.colors.walls}, roof ${s.colors.roof}, trim ${s.colors.trim}.`,
+...(s.location?[`Project location: ${s.location}.`]:[]),`Erection: ${s.erection}.`,
+`Base building: $${f(k.base)} (${modelOf()} model, $${k.lo===k.hi?k.lo:k.lo+'-'+k.hi} per sq ft${k.adds.length?' incl. '+k.adds.join(' + ').toLowerCase():' materials'} x ${f(k.area+k.lt)} sf, midpoint).`,
+`Extras: $${f(k.extras)}${k.extras===0?' (not yet priced)':''}.`,
+`Estimated total: $${f(k.price)}${k.low!==k.high?` (range $${f(k.low)} - $${f(k.high)})`:''} - final quote set by sales.`,
+...(k.warns.length?['Flags: '+k.warns.join(' ')]:[]),
+`Preliminary - not final engineering.`].join('\n')}
+for(const id of['w','l','e','p','rs','g','mdl','liv','oh','ohs','wd','wn','wind','snow','cw','cr','ct','fr','pn','ri','op','wt','nt','ltw','ltl','loc','er','cc','ro','x_oh','x_wd','x_wn','x_ins','x_oth','x_ld'])$(id).addEventListener('input',()=>{ if(id==='l'||id==='w'){$('liv').max=N('l');if(N('liv')>N('l'))$('liv').value=N('l')} build()});
+$('liv').min=0;$('liv').max=C.length.default;$('liv').step=5;$('liv').value=Math.round(C.length.default*.55/5)*5;
+$('cp').onclick=()=>navigator.clipboard.writeText($('sow').textContent);
+$('pr').onclick=()=>print();
+
+$('sub').onclick=()=>{$('qmsg').textContent='';$('md').style.display='flex';$('cn').focus()};
+$('cx').onclick=()=>{$('md').style.display='none'};
+$('ok').onclick=async()=>{const m=$('qmsg');const g=id=>$(id).value.trim();
+ const parts=g('cn').split(/\s+/);const first=parts.shift()||'';const last=parts.join(' ');
+ 
+ if(!g('cn')||!g('ce')||!g('cph')||!g('ca')){m.textContent='Name, email, phone and street address are required.';return}
+ const body={first_name:first,last_name:last,email:g('ce'),phone:g('cph'),address1:g('ca'),city:g('cc'),state:g('cs'),postal_code:g('cz'),website:$('qhp').value,
+  system:C.short,scope_text:$('sow').textContent,spec:window.__state.s,price:Math.round(window.__state.k.price)};
+ m.textContent='Submitting...';$('ok').disabled=true;
+ if(!(window.SCOPE_API||C.api)){m.textContent='Online submission opens soon. Please contact The Colt Firm to get your quote.';$('ok').disabled=false;return}try{const r=await fetch(window.SCOPE_API||C.api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json();if(j.ok){m.textContent='Thank you. Your design was sent to The Colt Firm and a specialist will contact you.';$('ok').style.display='none';$('cx').textContent='Close'}
+  else m.textContent='Could not submit: '+(j.error||r.status)}
+ catch(e){m.textContent='Could not send right now. Nothing was saved, please try again.'}$('ok').disabled=false};
+for(const [k,v] of new URLSearchParams(location.search)){if(/^(ro|x_[a-z]+|px_[a-z]+)$/.test(k))continue;const e=document.getElementById(k);if(e)e.value=v}
+$('liv').max=N('l');
+resize();build();
+(function loop(){requestAnimationFrame(loop);R.render(S,cam)})();
+</script></body></html>

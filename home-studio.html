@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Colt Firm Home Studio</title>
+<style>
+:root{--a:#d9a441;--bg:#0f1318;--p:#171d25;--t:#e8edf3;--m:#8b97a6;--b:#262f3a}
+*{box-sizing:border-box}body{margin:0;font:13px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--t)}
+.app{display:grid;grid-template-columns:320px 1fr 340px;height:100vh;min-height:640px}
+@media(max-width:1100px){.app{grid-template-columns:1fr;height:auto}#stage{height:60vh}}
+aside{background:var(--p);padding:14px;overflow:auto;border-right:1px solid var(--b)}aside.r{border-left:1px solid var(--b);border-right:0}
+h1{font-size:16px;margin:0}h2{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--a);margin:16px 0 6px}
+.sub{color:var(--m);font-size:11px}.row{margin:7px 0}.row label{display:flex;justify-content:space-between;color:var(--m);font-size:11px;margin-bottom:2px}.row label b{color:var(--t)}
+input[type=range]{width:100%;accent-color:var(--a)}select,input[type=number],input[type=text],input[type=email],input[type=tel],input[type=password],input:not([type]){width:100%;background:#0f1318;color:var(--t);border:1px solid var(--b);border-radius:6px;padding:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.seg label{display:block;text-align:center;border:1px solid var(--b);border-radius:6px;padding:7px 2px;cursor:pointer;color:var(--m);font-size:12px}
+.seg input{display:none}.seg input:checked+span{color:#111}.seg label:has(input:checked){background:var(--a);color:#111;font-weight:700;border-color:var(--a)}
+#center{display:flex;flex-direction:column;min-width:0}
+#bar{display:flex;gap:6px;padding:8px;background:var(--p);border-bottom:1px solid var(--b);flex-wrap:wrap}
+.chip{background:#222b36;border:1px solid var(--b);color:var(--m);border-radius:999px;padding:5px 12px;cursor:pointer;font-size:12px}.chip.on{background:var(--a);color:#111;border-color:var(--a);font-weight:700}
+#stage{position:relative;flex:1;min-height:420px}#stage canvas{display:block}#stage #planc{display:none;position:absolute;inset:0;width:100%;height:100%;background:#0b2a5c}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:6px}.k{background:#0f1318;border:1px solid var(--b);border-radius:8px;padding:7px 9px}.k small{display:block;color:var(--m);font-size:10px;text-transform:uppercase;letter-spacing:.06em}.k b{font-size:17px}.k.big{grid-column:1/3}.k.big b{font-size:24px;color:var(--a)}
+.sys{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--b);cursor:pointer}.sys:hover{background:#1c2430}.sys .n{flex:1}.sys small{display:block;color:var(--m);font-size:10px}.sys .v{text-align:right;white-space:nowrap}
+.bar{height:3px;background:var(--a);margin-top:3px;border-radius:2px}
+.warn{background:#3a2a10;border:1px solid #7a5a1c;color:#ffd58a;padding:6px 8px;border-radius:6px;margin:6px 0;font-size:11px}
+button{background:var(--a);color:#111;border:0;border-radius:6px;padding:9px 10px;font-weight:700;cursor:pointer}button.g{background:#2a3441;color:var(--t);font-weight:500}
+.fine{color:var(--m);font-size:10px;margin-top:10px}details{margin-top:8px}summary{cursor:pointer;color:var(--m);font-size:11px}
+#md{display:none;position:fixed;inset:0;background:#000a;z-index:9;align-items:center;justify-content:center}#md>div{background:var(--p);border:1px solid var(--b);border-radius:10px;padding:18px;width:min(440px,94vw)}
+.mock{position:absolute;right:8px;top:8px;background:#fffd;color:#333;font-size:10px;padding:2px 7px;border-radius:4px;z-index:2}
+</style></head><body>
+<div class="app">
+<aside class="l">
+ <h1>Colt Firm Home Studio</h1><div class="sub">Design a steel-frame home or shop, see it in 3D and get a live system-by-system cost.</div>
+ <h2>1 · Steel system</h2>
+ <div class="seg" id="sysSeg"></div>
+ <div class="row"><label>Building model (sets $/sf)</label><select id="mdl"></select></div>
+ <h2>2 · Floor plan</h2>
+ <div class="row"><select id="plan"></select></div>
+ <div id="dims"><div class="row"><label>Width (ft)<b id="vw"></b></label><input type="range" id="w"></div>
+ <div class="row"><label>Length (ft)<b id="vl"></b></label><input type="range" id="l"></div></div>
+ <div class="row"><label>Eave height (ft)<b id="ve"></b></label><input type="range" id="e"></div>
+ <div class="row"><label>Roof pitch (x:12)<b id="vp"></b></label><input type="range" id="p"></div>
+ <h2>3 · Exterior</h2>
+ <div class="two"><div class="row"><label>Elevation</label><select id="elev"><option>Gable</option><option>Shed</option></select></div>
+ <div class="row"><label>Front porch</label><select id="porch"><option value="0">None</option><option value="8">8 ft deep</option><option value="12">12 ft deep</option></select></div></div>
+ <div class="two"><div class="row"><label>Color package</label><select id="ext"></select></div>
+ <div class="row"><label>Brick veneer (4 ft)</label><select id="brick"><option value="0">No</option><option value="1">Yes</option></select></div></div>
+ <div class="two"><div class="row"><label>Overhead doors</label><input type="number" id="oh" min="0" max="12"></div>
+ <div class="row"><label>Door size</label><select id="ohs"><option>10x10</option><option selected>12x12</option><option>12x14</option><option>14x14</option><option>16x14</option><option>20x16</option></select></div></div>
+ <div class="row"><label>Windows (3x4)</label><input type="number" id="wn" min="0" max="40"></div>
+ <h2>4 · Interior &amp; scope</h2>
+ <div class="two"><div class="row"><label>Interior package</label><select id="int"></select></div>
+ <div class="row"><label>Roof insulation</label><select id="ins"><option value="">None</option><option>R-19</option><option>R-30</option><option>R-36</option></select></div></div>
+ <div class="two"><div class="row"><label>Erection</label><select id="er"><option>Not included</option><option>Included</option></select></div>
+ <div class="row"><label>Concrete &amp; foundation</label><select id="cc"><option>Not included</option><option>Included</option></select></div></div>
+ <details style="display:none"><summary>Pricing inputs (set when known)</summary>
+ <div class="two"><div class="row"><label>Door each $</label><input type="number" id="px_door"></div><div class="row"><label>Window each $</label><input type="number" id="px_win"></div></div>
+ <div class="two"><div class="row"><label>Insulation $/roof sf</label><input type="number" id="px_ins" step="any"></div><div class="row"><label>Brick $/sf</label><input type="number" id="px_brick" step="any"></div></div>
+ <div class="row"><label>Rate override $/sf (all-in)</label><input type="number" id="ro" step="any"></div></details>
+</aside>
+<div id="center"><div id="bar"></div><div id="stage"><div class="mock">MOCKUP</div><canvas id="planc"></canvas></div></div>
+<aside class="r">
+ <h2 style="margin-top:0">Estimate</h2><div class="kpis" id="kpis"></div><div id="warns"></div>
+ <h2>Systems <span class="sub">(click a row for line items)</span></h2><div id="sysList"></div>
+ <button id="sub" style="width:100%;margin-top:12px;padding:12px;font-size:14px">Send my design to The Colt Firm</button>
+ <button class="g" id="cp" style="margin-top:6px">Copy scope</button> <button class="g" id="pr" style="margin-top:6px">Print</button>
+ <div class="fine">Preliminary estimate, not final engineering. Quantities come from the layout; the breakdown by system is approximate. The final quote is set by your sales professional.</div>
+</aside></div>
+<div id="md"><div>
+ <h1>Your details</h1><div class="sub">We will send your design, scope and estimate to The Colt Firm. A specialist will contact you with a final quote.</div>
+ <div class="row"><label>Client name *</label><input id="cn"></div>
+ <div class="two"><div class="row"><label>Email *</label><input id="ce" type="email"></div><div class="row"><label>Phone *</label><input id="cph" type="tel"></div></div>
+ <div class="row"><label>Physical address (street) *</label><input id="ca"></div>
+ <div class="two"><div class="row"><label>City</label><input id="cci"></div><div class="two"><div class="row"><label>State</label><input id="cs" maxlength="2"></div><div class="row"><label>ZIP</label><input id="cz"></div></div></div>
+ 
+ <input id="qhp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px">
+ <div id="qmsg" class="sub" style="min-height:18px;margin-top:8px"></div>
+ <button id="ok">Submit</button> <button class="g" id="cx">Cancel</button></div></div>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const C={"systems": {"cold-formed": {"title": "Cold-Formed Steel Barndominium Scope Builder", "short": "Cold-Formed", "accent": "#2f6fdd", "width": {"min": 20, "max": 80, "step": 2, "default": 40, "stretch_max": 100}, "length": {"min": 20, "max": 300, "step": 5, "default": 60}, "eave": {"min": 8, "max": 24, "step": 1, "default": 12}, "pitch": {"min": 1, "max": 5, "step": 0.5, "default": 3}, "bay": {"min": 20, "max": 25, "default": 25}, "gauge": null, "roofStyles": ["Gable", "Single Slope"], "wind": [115, 130, 150], "snowPsf": [10, 20, 30, 40, 60], "rate": 40, "models": [{"name": "Bolt-up", "rate": 40}, {"name": "Light gauge", "rate": 30}]}, "red-iron": {"title": "Red Iron Barndominium Scope Builder", "short": "Red Iron", "accent": "#c4412b", "width": {"min": 20, "max": 120, "step": 2, "default": 50, "stretch_max": 150}, "length": {"min": 20, "max": 500, "step": 5, "default": 80}, "eave": {"min": 10, "max": 30, "step": 1, "default": 14}, "pitch": {"min": 0.5, "max": 6, "step": 0.5, "default": 2}, "bay": {"min": 20, "max": 30, "default": 25}, "gauge": null, "roofStyles": ["Gable", "Single Slope"], "wind": [115, 130, 150, 170], "snowPsf": [10, 20, 30, 40, 60, 80], "rate": 20, "models": [{"name": "Factory-direct promotional kit", "low": 10, "high": 14, "rate": 12.0}, {"name": "Agricultural / storage building", "low": 12, "high": 18, "rate": 15.0}, {"name": "Standard commercial PEMB", "low": 15, "high": 25, "rate": 20.0}, {"name": "Residential barndominium", "low": 18, "high": 28, "rate": 23.0}, {"name": "High-wind / hurricane-rated", "low": 20, "high": 35, "rate": 27.5}, {"name": "Heavy industrial / specialty", "low": 35, "high": 55, "rate": 45.0}], "frames": ["Clear span rigid frame", "Multi-span rigid frame"], "defaultModel": 2, "addons": [{"id": "erection", "name": "Steel erection labor", "low": 6, "high": 15}, {"id": "concrete", "name": "Concrete & foundation", "low": 5, "high": 12}]}, "tubular": {"title": "Tubular Steel Building Scope Builder", "short": "Tubular", "accent": "#2e8b57", "width": {"min": 12, "max": 60, "step": 2, "default": 24, "stretch_max": 60}, "length": {"min": 20, "max": 100, "step": 5, "default": 40}, "eave": {"min": 6, "max": 15, "step": 1, "default": 10}, "pitch": {"min": 3, "max": 3, "step": 1, "default": 3}, "bay": {"min": 5, "max": 5, "default": 5}, "gauge": [12, 14], "roofStyles": ["Regular", "Boxed Eave", "Vertical"], "wind": [90, 105, 120, 135], "snowPsf": [0, 20, 30, 40], "rate": 30, "models": [{"name": "Tubular", "rate": 30}]}}, "addons": [{"id": "erection", "name": "Steel erection labor", "low": 6, "high": 15}, {"id": "concrete", "name": "Concrete & foundation", "low": 5, "high": 12}], "api": ""};
+const $=id=>document.getElementById(id), N=id=>+$(id).value, f=(n,d=0)=>n.toLocaleString(undefined,{maximumFractionDigits:d});
+const PLANS={
+ ranch:{name:'Ranch 28x60 · 3 bed / 2 bath',W:28,L:60,windows:8,doors:2,oh:0,rooms:[
+  ['Bedroom 2',0,0,12,14,'bed'],['Bath 2',12,0,8,14,'bath'],['Bedroom 3',20,0,12,14,'bed'],['Utility',32,0,8,14,'util'],['Kitchen',40,0,20,14,'kitchen'],
+  ['Great room / dining',0,14,40,14,'living'],['Primary suite',40,14,12,14,'bed'],['Primary bath',52,14,8,14,'bath']]},
+ barndo:{name:'Barndo 40x60 · 2 bed / 2 bath + 24x40 shop',W:40,L:60,windows:7,doors:2,oh:2,rooms:[
+  ['Primary bedroom',0,0,14,16,'bed'],['Primary bath',14,0,8,16,'bath'],['Bedroom 2',22,0,14,16,'bed'],['Great room',0,16,24,24,'living'],
+  ['Bath 2',24,16,12,8,'bath'],['Kitchen',24,24,12,16,'kitchen'],['Shop',36,0,24,40,'shop']]},
+ shell:{name:'Open shell (shop / storage)',W:null,L:null,windows:0,doors:2,oh:2,rooms:[]}};
+const EXT={Sandstone:{wall:'#d8cdb5',roof:'#3b3f45',trim:'#7a4a2e'},Charcoal:{wall:'#6b7078',roof:'#23262b',trim:'#d9d9d9'},Forest:{wall:'#5d7458',roof:'#2e2f2c',trim:'#e8e2d0'},'Barn red':{wall:'#8d2f26',roof:'#2b2b2b',trim:'#f1f1f1'}};
+const INT={Basic:{bed:'#cbbf9f',living:'#cbbf9f',tile:'#b9c2c8',wall:'#efeae0'},'Southern ranch':{bed:'#b08a5a',living:'#a57c4a',tile:'#aab3a6',wall:'#e6dcc6'},Colonial:{bed:'#7d5c3d',living:'#6f4f33',tile:'#c9c9c9',wall:'#d9d2c3'}};
+const KIT=[['Structural steel frame',.45],['Roof panels',.18],['Wall panels',.15],['Trim, fasteners & flashing',.10],['Engineering & drawings',.07],['Anchor bolts & hardware',.05]];
+const WPSF={'Cold-Formed':2.8,'Red Iron':4.5,'Tubular':1.8};
+// ---- UI setup
+const keys=Object.keys(C.systems);
+$('sysSeg').innerHTML=keys.map((k,i)=>`<label><input type="radio" name="sys" value="${k}" ${k==='red-iron'?'checked':''}><span>${C.systems[k].short}</span></label>`).join('');
+$('plan').innerHTML=Object.entries(PLANS).map(([k,p])=>`<option value="${k}">${p.name}</option>`).join('');
+$('ext').innerHTML=Object.keys(EXT).map(s=>`<option>${s}</option>`).join('');
+$('int').innerHTML=Object.keys(INT).map(s=>`<option>${s}</option>`).join('');
+const MODES=[['ext','Exterior'],['exp','Exposed'],['str','Structure'],['bp','Blueprint'],['plan','Floor plan']];
+$('bar').innerHTML=MODES.map(([k,n],i)=>`<span class="chip ${i?'':'on'}" data-m="${k}">${n}</span>`).join('');
+let mode='ext';
+const cfg=()=>C.systems[document.querySelector('input[name=sys]:checked').value];
+function setR(id,c,v){const e=$(id);e.min=c.min;e.max=c.max;e.step=c.step||1;e.value=v??c.default}
+function onSystem(){const c=cfg();
+ $('mdl').innerHTML=c.models.map((m,i)=>`<option value="${i}">${m.name} - ${m.low!=null&&m.low!==m.high?'$'+m.low+'-'+m.high:'$'+m.rate}/sf</option>`).join('');
+ if(c.defaultModel!=null)$('mdl').value=c.defaultModel;
+ setR('w',c.width);setR('l',c.length);setR('e',c.eave);setR('p',c.pitch)}
+function onPlan(){const p=PLANS[$('plan').value];$('dims').style.display=p.W?'none':'';$('wn').value=p.windows;$('oh').value=p.oh;if(!p.W){}}
+// ---- three.js
+const stage=$('stage');const R=new THREE.WebGLRenderer({antialias:true});R.shadowMap.enabled=true;stage.insertBefore(R.domElement,stage.firstChild);
+const S=new THREE.Scene();const cam=new THREE.PerspectiveCamera(45,1,1,5000);cam.position.set(90,60,110);
+const oc=new OrbitControls(cam,R.domElement);oc.maxPolarAngle=Math.PI*.495;
+S.add(new THREE.HemisphereLight(0xffffff,0x778899,.9));const sun=new THREE.DirectionalLight(0xffffff,.9);sun.position.set(80,150,60);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-200,right:200,top:200,bottom:-200,far:600});S.add(sun);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(2000,2000),new THREE.MeshStandardMaterial({color:0x8aa070}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;S.add(ground);
+let G=new THREE.Group();S.add(G);let fitted=false;
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();drawPlan()}
+addEventListener('resize',resize);
+function add(m,kind){m.userData.kind=kind;m.castShadow=kind!=='floor';m.receiveShadow=true;G.add(m);return m}
+function box(w,h,d,col,x,y,z,kind){return add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:col})),{}),kind).position.set(x,y,z)}
+function beam(lx,th,z0,y0,z1,y1,col,kind,x=0){const len=Math.hypot(z1-z0,y1-y0);const m=add(new THREE.Mesh(new THREE.BoxGeometry(lx,th,len),new THREE.MeshStandardMaterial({color:col,side:THREE.DoubleSide})),kind);
+ m.position.set(x,(y0+y1)/2,(z0+z1)/2);m.rotation.x=-Math.atan2(y1-y0,z1-z0)}
+// ---- model
+function geo(){const c=cfg(),p=PLANS[$('plan').value];
+ const W=p.W||N('w'),L=p.L||N('l'),E=N('e'),pitch=N('p'),shed=$('elev').value==='Shed';
+ const rise=shed?W*pitch/12:(W/2)*pitch/12,ridge=E+rise,area=W*L,per=2*(W+L);
+ const pd=+$('porch').value,pl=Math.min(L,24),porchArea=pd*pl,total=area+porchArea;
+ const roofArea=(shed?Math.hypot(W,rise):2*Math.hypot(W/2,rise))*L+porchArea*1.02;
+ const [dw,dh]=$('ohs').value.split('x').map(Number),oh=N('oh'),wd=p.doors,wn=N('wn');
+ const gable=shed?W*(E+rise/2):W*E+W*rise/2,open=oh*dw*dh+wd*21+wn*12,wall=Math.max(0,2*L*E+2*gable-open);
+ const brick=$('brick').value==='1',brickSf=brick?Math.max(0,per*4*.92-open*.3):0;
+ const slabCY=(area*.5+per*2+porchArea*.33)/27,steelTn=(area*(WPSF[c.short]||3)+porchArea*1.5)/2000;
+ return {c,p,W,L,E,pitch,shed,rise,ridge,area,per,pd,pl,porchArea,total,roofArea,dw,dh,oh,wd,wn,wall,brick,brickSf,slabCY,steelTn,bays:Math.max(1,Math.round(L/c.bay.default))}}
+function cost(g){const c=g.c,m=c.models[N('mdl')||0],ov=N('ro')>0;
+ let lo=ov?N('ro'):(m.low??m.rate),hi=ov?N('ro'):(m.high??m.rate);const mid=(lo+hi)/2,rows=[];
+ for(const [n,pc] of KIT)rows.push({n,q:`${f(pc*100)}% of kit`,a:g.total*mid*pc,g:'kit'});
+ let aLo=0,aHi=0;
+ if(!ov)for(const a of C.addons){const on=(a.id==='erection'&&$('er').value==='Included')||(a.id==='concrete'&&$('cc').value==='Included');
+  if(on){aLo+=a.low;aHi+=a.high;rows.push({n:a.name,q:`${f(g.total)} sf x $${a.low}-${a.high}`,a:g.total*(a.low+a.high)/2,g:'add'})}}
+ const ex=[['Overhead & walk doors',`${g.oh+g.wd} ea`,(g.oh+g.wd)*N('px_door'),N('px_door')>0],['Windows',`${g.wn} ea`,g.wn*N('px_win'),N('px_win')>0],
+  ['Roof insulation '+$('ins').value,`${f(g.roofArea)} sf`,g.roofArea*N('px_ins'),$('ins').value!==''],['Brick veneer',`${f(g.brickSf)} sf`,g.brickSf*N('px_brick'),g.brick]];
+ let extra=0;for(const [n,q,a,priced] of ex){const want=n.startsWith('Roof')?$('ins').value!=='':n.startsWith('Brick')?g.brick:true;if(!want||(n.startsWith('Overhead')&&g.oh+g.wd===0)||(n==='Windows'&&g.wn===0))continue;
+  const hasPx=n.startsWith('Overhead')?N('px_door')>0:n==='Windows'?N('px_win')>0:n.startsWith('Roof')?N('px_ins')>0:N('px_brick')>0;
+  rows.push({n,q,a:hasPx?a:null,g:'extra'});if(hasPx)extra+=a}
+ const total=g.total*mid+g.total*(aLo+aHi)/2+extra;
+ return {rows,total,low:g.total*(lo+aLo)+extra,high:g.total*(hi+aHi)+extra,lo,hi,mid,ov,model:m.name}}
+// ---- build 3D
+function build(){const g=geo(),k=cost(g),{W,L,E,rise,ridge,shed,p}=g;
+ S.remove(G);G=new THREE.Group();S.add(G);const ex=EXT[$('ext').value],ip=INT[$('int').value],wc=ex.wall,t=.5;
+ box(L+.6,.3,W+.6,0xb8b8b8,0,-.1,0,'slab');
+ box(L,E,t,wc,0,E/2,W/2,'wall');box(L,E,t,wc,0,E/2,-W/2,'wall');
+ const sh=new THREE.Shape();sh.moveTo(-W/2,0);sh.lineTo(W/2,0);
+ if(shed){sh.lineTo(W/2,E+rise);sh.lineTo(-W/2,E)}else{sh.lineTo(W/2,E);sh.lineTo(0,ridge);sh.lineTo(-W/2,E)}sh.lineTo(-W/2,0);
+ for(const sx of[-1,1]){const m=add(new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:t,bevelEnabled:false}),new THREE.MeshStandardMaterial({color:wc})),'wall');m.rotation.y=Math.PI/2;m.position.set(sx*L/2+(sx>0?0:-t),0,0)}
+ if(g.brick){const bc=0x9a4a35;box(L+.2,4,.7,bc,0,2,W/2+.1,'wall');box(L+.2,4,.7,bc,0,2,-W/2-.1,'wall');box(.7,4,W+.2,bc,L/2+.1,2,0,'wall');box(.7,4,W+.2,bc,-L/2-.1,2,0,'wall')}
+ if(shed){beam(L+2.4,.35,-W/2-1,E+rise+.2,W/2+1,E-.2,ex.roof,'roof')}else{beam(L+2.4,.35,-W/2-1,E-.6,0,ridge+.2,ex.roof,'roof');beam(L+2.4,.35,0,ridge+.2,W/2+1,E-.6,ex.roof,'roof')}
+ // porch on +z
+ if(g.pd>0){const ph=Math.min(E-1,10);beam(g.pl+1,.3,W/2,ph+1,W/2+g.pd+1,ph-.6,ex.roof,'roof');box(g.pl,.3,g.pd,0xbdb7a8,0,.05,W/2+g.pd/2,'slab');
+  for(let i=0;i<=Math.round(g.pl/8);i++)box(.5,ph-.4,.5,ex.trim,-g.pl/2+i*g.pl/Math.round(g.pl/8),(ph-.4)/2,W/2+g.pd,'trim')}
+ // frame
+ const bw=L/g.bays;for(let i=0;i<=g.bays;i++){const x=-L/2+i*bw;box(.5,E,.5,0x6b747d,x,E/2,W/2-.5,'frame');box(.5,E,.5,0x6b747d,x,E/2,-W/2+.5,'frame');
+  if(shed)beam(.4,.8,-W/2+.5,E+rise-.4,W/2-.5,E-.4,0x6b747d,'frame',x);else{beam(.4,.8,-W/2+.5,E-.4,0,ridge-.4,0x6b747d,'frame',x);beam(.4,.8,0,ridge-.4,W/2-.5,E-.4,0x6b747d,'frame',x)}}
+ // openings
+ const od=g.oh,fit=od*(g.dw+3)<=W;
+ if(fit)for(let i=0;i<od;i++)box(.3,g.dh,g.dw,ex.trim,-L/2-.3,g.dh/2,-W/2+(i+1)*W/(od+1),'trim');
+ else{const n1=Math.ceil(od/2);for(const [n,sd] of[[n1,-1],[od-n1,1]])for(let i=0;i<n;i++)box(g.dw,g.dh,.3,ex.trim,-L/2+(i+.5)*L/n,g.dh/2,sd*(W/2+.3)*(sd>0&&g.pd>0?1:1),'trim')}
+ for(let i=0;i<g.wd;i++)box(3,7,.3,ex.trim,i?L/2-6:0,3.5,-(W/2+.3),'trim');
+ for(let i=0;i<g.wn;i++){const side=i%2?-1:1;box(3,4,.3,0x2b3a4a,-L/2+(i+.5)*L/Math.max(g.wn,1)*1,E>9?5.5:4.5,side*(W/2+.35),'trim')}
+ // interior
+ for(const [n,x,y,w,h,ty] of p.rooms){const cx=-L/2+x+w/2,cz=-W/2+y+h/2;
+  const fc=ty==='shop'?'#9a9a9a':ty==='bed'?ip.bed:ty==='living'?ip.living:ip.tile;box(w-.2,.1,h-.2,fc,cx,.13,cz,'floor');
+  if(ty!=='shop'||true){const pc=ip.wall,ph=Math.min(E,9);box(w,ph,.2,pc,cx,ph/2,-W/2+y,'part');box(w,ph,.2,pc,cx,ph/2,-W/2+y+h,'part');box(.2,ph,h,pc,-L/2+x,ph/2,cz,'part');box(.2,ph,h,pc,-L/2+x+w,ph/2,cz,'part')}}
+ oc.target.set(0,E/2,0);if(!fitted){cam.position.set(L*.6+40,E*2.2+W*.6,W*1.3+L*.5+30);fitted=true}oc.update();
+ applyMode();render(g,k);window.__g=g;window.__k=k}
+function applyMode(){S.background=new THREE.Color(mode==='bp'?0x0b3a8a:0xcfdceb);ground.visible=mode!=='bp';
+ G.traverse(o=>{const k=o.userData.kind;if(!k||!o.material)return;const m=o.material;m.wireframe=false;m.transparent=false;m.opacity=1;
+  const v={ext:{wall:1,roof:1,trim:1,slab:1},exp:{wall:.14,trim:1,frame:1,part:1,floor:1,slab:1},str:{frame:1,slab:1},bp:{wall:'w',roof:'w',part:'l',floor:'f',slab:0},plan:{}}[mode][k];
+  o.visible=!!v;if(typeof v==='number'&&v<1){m.transparent=true;m.opacity=v}
+  if(v==='w'){m.wireframe=true;m.color.set(0xffffff)}if(v==='l')m.color.set(0xffffff);if(v==='f'){m.transparent=true;m.opacity=.35;m.color.set(0x7fb0ff)}
+  m.depthWrite=!m.transparent;m.needsUpdate=true})}
+// ---- 2D plan
+function drawPlan(){const cv=$('planc');const g=window.__g;if(!g||mode!=='plan')return;const r=stage.getBoundingClientRect();cv.width=r.width;cv.height=r.height;
+ const x=cv.getContext('2d'),m=60,s=Math.min((cv.width-2*m)/g.L,(cv.height-2*m)/g.W);const ox=(cv.width-g.L*s)/2,oy=(cv.height-g.W*s)/2;
+ x.clearRect(0,0,cv.width,cv.height);x.strokeStyle='#fff';x.fillStyle='#fff';x.lineWidth=1;
+ const col={bed:'#1d4f9c',bath:'#2a6fb8',living:'#17458c',kitchen:'#235fa8',util:'#2a5a86',shop:'#16356a'};
+ for(const [n,rx,ry,w,h,ty] of g.p.rooms){x.fillStyle=col[ty];x.fillRect(ox+rx*s,oy+ry*s,w*s,h*s);x.strokeRect(ox+rx*s,oy+ry*s,w*s,h*s);x.fillStyle='#fff';x.font='12px system-ui';x.textAlign='center';
+  x.fillText(n,ox+(rx+w/2)*s,oy+(ry+h/2)*s-2);x.font='10px system-ui';x.fillText(`${w}' x ${h}' (${w*h} sf)`,ox+(rx+w/2)*s,oy+(ry+h/2)*s+12)}
+ x.lineWidth=3;x.strokeRect(ox,oy,g.L*s,g.W*s);x.lineWidth=1;x.font='12px system-ui';x.fillStyle='#fff';x.textAlign='center';x.fillText(`${g.L}'`,ox+g.L*s/2,oy-14);x.save();x.translate(ox-16,oy+g.W*s/2);x.rotate(-Math.PI/2);x.fillText(`${g.W}'`,0,0);x.restore();
+ if(!g.p.rooms.length){x.fillText(`Open shell ${g.L}' x ${g.W}' = ${f(g.area)} sf (no interior partitions)`,ox+g.L*s/2,oy+g.W*s/2)}}
+// ---- right panel
+function render(g,k){const beds=g.p.rooms.filter(r=>r[5]==='bed').length,baths=g.p.rooms.filter(r=>r[5]==='bath').length,living=g.p.rooms.filter(r=>r[5]!=='shop').reduce((a,r)=>a+r[3]*r[4],0);
+ $('vw').textContent=g.W+"'";$('vl').textContent=g.L+"'";$('ve').textContent=g.E+"'";$('vp').textContent=g.pitch+':12';
+ $('kpis').innerHTML=`<div class="k big"><small>Estimated total${k.low!==k.high?' (midpoint)':''}</small><b>$${f(k.total)}</b>${k.low!==k.high?`<small>Range $${f(k.low)} - $${f(k.high)}</small>`:''}</div>
+ <div class="k"><small>$ / sf</small><b>$${f(k.total/g.total,2)}</b></div><div class="k"><small>Total area</small><b>${f(g.total)} sf</b></div>
+ <div class="k"><small>Concrete</small><b>${f(g.slabCY,1)} CY</b></div><div class="k"><small>Structural steel</small><b>${f(g.steelTn,1)} TN</b></div>
+ <div class="k"><small>Roof / wall panels</small><b>${f(g.roofArea)} / ${f(g.wall)} sf</b></div><div class="k"><small>${g.p.rooms.length?'Layout':'Layout'}</small><b>${g.p.rooms.length?beds+' bd / '+baths+' ba':'Open'}</b></div>`;
+ const mx=Math.max(...k.rows.map(r=>r.a||0),1);
+ $('sysList').innerHTML=k.rows.map((r,i)=>`<div class="sys" data-i="${i}"><div class="n">${r.n}<small>${r.q}</small>${r.a?`<div class="bar" style="width:${Math.round(r.a/mx*100)}%"></div>`:''}</div><div class="v">${r.a==null?'<small>unpriced</small>':'$'+f(r.a)}</div></div>`).join('');
+ const w=[],c=g.c;if(g.W>c.width.max)w.push(`Width ${g.W}' is beyond the standard ${c.width.max}' envelope for ${c.short}.`);if(g.W<c.width.min)w.push(`Width ${g.W}' is below the ${c.width.min}' minimum for ${c.short}.`);
+ if(g.E>c.eave.max)w.push(`Eave ${g.E}' is above the ${c.eave.max}' limit for ${c.short}.`);if(g.L>c.length.max)w.push(`Length exceeds ${c.length.max}'.`);
+ if(c.short==='Tubular'&&g.L>36&&!g.shed)w.push("Tubular over 36' long needs a vertical roof: confirm with engineering.");
+ if(g.p.rooms.length&&c.short!=='Red Iron'&&g.W>=40)w.push('Wide homes usually need red iron: confirm the system with engineering.');
+ $('warns').innerHTML=w.map(x=>`<div class="warn">${x}</div>`).join('');
+ $('sowText').value=sow(g,k,beds,baths,living)}
+function sow(g,k,beds,baths,living){return [`SCOPE OF WORK - ${g.c.short} steel · ${g.p.name}`,
+ `Building: ${g.W}' W x ${g.L}' L x ${g.E}' eave (${f(g.area)} sf)${g.pd?`, plus ${g.pd}' x ${g.pl}' front porch (${f(g.porchArea)} sf)`:''}, ${g.shed?'shed':'gable'} roof @ ${g.pitch}:12, ridge ${f(g.ridge,1)}'.`,
+ ...(g.p.rooms.length?[`Layout: ${beds} bed / ${baths} bath, ${f(living)} sf living${g.p.rooms.some(r=>r[5]==='shop')?' + shop':''}. Rooms: `+g.p.rooms.map(r=>`${r[0]} ${r[3]}x${r[4]}`).join('; ')+'.']:['Layout: open shell, no interior partitions.']),
+ `Openings: ${g.oh} overhead doors ${$('ohs').value}, ${g.wd} walk doors, ${g.wn} windows 3'x4'.`,
+ `Finishes: ${$('ext').value} exterior${g.brick?', brick veneer wainscot (4 ft)':''}; ${$('int').value} interior package${$('ins').value?'; roof insulation '+$('ins').value:''}.`,
+ `Scope: erection ${$('er').value.toLowerCase()}; concrete & foundation ${$('cc').value.toLowerCase()}.`,
+ `Quantities: ${f(g.slabCY,1)} CY concrete, ${f(g.steelTn,1)} tons structural steel, ${f(g.roofArea)} sf roof panel, ${f(g.wall)} sf wall panel.`,
+ `Model: ${k.model}${k.ov?' (custom rate)':''}, $${k.lo===k.hi?k.lo:k.lo+'-'+k.hi}/sf materials.`,
+ ...k.rows.map(r=>`  - ${r.n}: ${r.a==null?'unpriced':'$'+f(r.a)}`),
+ `Estimated total: $${f(k.total)}${k.low!==k.high?` (range $${f(k.low)} - $${f(k.high)})`:''} - final quote set by sales.`,'Preliminary - not final engineering.'].join('\n')}
+const ta=document.createElement('textarea');ta.id='sowText';ta.style.display='none';document.body.appendChild(ta);
+$('sysList').addEventListener('click',e=>{const r=e.target.closest('.sys');if(!r)return;const k=window.__k.rows[+r.dataset.i];alert(`${k.n}\n${k.q}\n${k.a==null?'unpriced':'$'+f(k.a)}`)});
+// ---- events
+$('bar').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;mode=c.dataset.m;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));
+ $('planc').style.display=mode==='plan'?'block':'none';R.domElement.style.visibility=mode==='plan'?'hidden':'visible';applyMode();drawPlan()});
+document.querySelectorAll('input[name=sys]').forEach(e=>e.addEventListener('change',()=>{onSystem();build();drawPlan()}));
+$('plan').addEventListener('change',()=>{onPlan();build();drawPlan()});
+for(const id of['mdl','w','l','e','p','elev','porch','ext','brick','oh','ohs','wn','int','ins','er','cc','px_door','px_win','px_ins','px_brick','ro'])$(id).addEventListener('input',()=>{build();drawPlan()});
+$('cp').onclick=()=>navigator.clipboard.writeText($('sowText').value);$('pr').onclick=()=>print();
+
+$('sub').onclick=()=>{$('qmsg').textContent='';$('md').style.display='flex';$('cn').focus()};$('cx').onclick=()=>{$('md').style.display='none'};
+$('ok').onclick=async()=>{const m=$('qmsg'),g=id=>$(id).value.trim();const parts=g('cn').split(/\s+/);const first=parts.shift()||'',last=parts.join(' ');
+ if(!g('cn')||!g('ce')||!g('cph')||!g('ca')){m.textContent='Name, email, phone and street address are required.';return}
+ const G=window.__g,K=window.__k;const body={first_name:first,last_name:last,email:g('ce'),phone:g('cph'),address1:g('ca'),city:g('cci'),state:g('cs'),postal_code:g('cz'),website:$('qhp').value,
+  system:G.c.short,scope_text:$('sowText').value,spec:{plan:$('plan').value,width:G.W,length:G.L,eave:G.E,pitch:G.pitch,porch:G.pd,exterior:$('ext').value,interior:$('int').value,brick:G.brick,model:K.model,total:Math.round(K.total)},price:Math.round(K.total)};
+ m.textContent='Submitting...';$('ok').disabled=true;
+ if(!(window.SCOPE_API||C.api)){m.textContent='Online submission opens soon. Please contact The Colt Firm to get your quote.';$('ok').disabled=false;return}try{const r=await fetch(window.SCOPE_API||C.api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();
+  if(j.ok){m.textContent='Thank you. Your design was sent to The Colt Firm and a specialist will contact you.';$('ok').style.display='none';$('cx').textContent='Close'}else m.textContent='Could not submit: '+(j.error||r.status)}
+ catch(e){m.textContent='Could not send right now. Nothing was saved, please try again.'}$('ok').disabled=false};
+// ---- init (+ URL presets by element id / sys)
+const qs=new URLSearchParams(location.search);if(qs.get('sys')){const r=document.querySelector(`input[name=sys][value="${qs.get('sys')}"]`);if(r)r.checked=true}
+onSystem();onPlan();for(const [k,v] of qs){if(/^(ro|x_[a-z]+|px_[a-z]+)$/.test(k))continue;const e=$(k);if(e&&k!=='sys'){e.value=v}}
+$('oh').value=$('oh').value||0;if(PLANS[$('plan').value].W){$('dims').style.display='none'}
+resize();build();(function loop(){requestAnimationFrame(loop);if(mode!=='plan')R.render(S,cam)})();
+</script></body></html>
