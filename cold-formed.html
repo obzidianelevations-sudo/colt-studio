@@ -238,4 +238,15 @@ for(const [k,v] of new URLSearchParams(location.search)){if(/^(ro|x_[a-z]+|px_[a
 $('liv').max=N('l');
 resize();build();
 (function loop(){requestAnimationFrame(loop);R.render(S,cam)})();
+(function(){const EX=new Set(['mdl','plan','ohs']);
+ const css=document.createElement('style');css.textContent='.seg{display:flex;gap:4px;flex-wrap:wrap}.seg button{flex:1 1 auto;min-width:0;padding:7px 6px;font-size:12px;background:#0f1318;color:var(--t);border:1px solid var(--b);border-radius:6px;cursor:pointer;font-family:inherit}.seg button:hover{border-color:var(--a)}.seg button.on{background:var(--a);border-color:var(--a);color:#111;font-weight:700}select{color-scheme:dark}select option{background:#171d25;color:#e8edf3}';document.head.appendChild(css);
+ const segs=[];
+ document.querySelectorAll('select').forEach(s=>{if(EX.has(s.id)||s.options.length>4||s.options.length<2)return;
+  const d=document.createElement('div');d.className='seg';d.setAttribute('role','radiogroup');
+  [...s.options].forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.textContent=o.text;b.setAttribute('role','radio');
+   b.onclick=()=>{s.selectedIndex=i;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}));sync()};d.appendChild(b)});
+  s.style.display='none';s.after(d);segs.push([s,d])});
+ function sync(){segs.forEach(([s,d])=>[...d.children].forEach((b,i)=>{const on=s.selectedIndex===i;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)}))}
+ sync();setInterval(sync,300);
+})();
 </script></body></html>
