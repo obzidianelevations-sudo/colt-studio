@@ -238,14 +238,16 @@ const qs=new URLSearchParams(location.search);if(qs.get('sys')){const r=document
 onSystem();onPlan();for(const [k,v] of qs){if(/^(ro|x_[a-z]+|px_[a-z]+)$/.test(k))continue;const e=$(k);if(e&&k!=='sys'){e.value=v}}
 $('oh').value=$('oh').value||0;if(PLANS[$('plan').value].W){$('dims').style.display='none'}
 resize();build();(function loop(){requestAnimationFrame(loop);if(mode!=='plan')R.render(S,cam)})();
-(function(){const EX=new Set(['mdl','plan','ohs']);
- const css=document.createElement('style');css.textContent='.seg{display:flex;gap:4px;flex-wrap:wrap}.seg button{flex:1 1 auto;min-width:0;padding:7px 6px;font-size:12px;background:#0f1318;color:var(--t);border:1px solid var(--b);border-radius:6px;cursor:pointer;font-family:inherit}.seg button:hover{border-color:var(--a)}.seg button.on{background:var(--a);border-color:var(--a);color:#111;font-weight:700}select{color-scheme:dark}select option{background:#171d25;color:#e8edf3}';document.head.appendChild(css);
+(function(){
+ const css=document.createElement('style');css.textContent='.seg{display:flex;gap:4px;flex-wrap:wrap}.seg button{flex:1 1 auto;min-width:0;padding:7px 6px;font-size:12px;background:#0f1318;color:var(--t);border:1px solid var(--b);border-radius:6px;cursor:pointer;font-family:inherit}.seg button:hover{border-color:var(--a)}.seg button.on{background:var(--a);border-color:var(--a);color:#111;font-weight:700}.seg.v{flex-direction:column;flex-wrap:nowrap}.seg.v button{flex:none;text-align:left;white-space:normal}';document.head.appendChild(css);
  const segs=[];
- document.querySelectorAll('select').forEach(s=>{if(EX.has(s.id)||s.options.length>4||s.options.length<2)return;
-  const d=document.createElement('div');d.className='seg';d.setAttribute('role','radiogroup');
+ function fill(s,d){d.textContent='';d.style.display=s.options.length?'':'none';d.classList.toggle('v',[...s.options].some(o=>o.text.length>16));
   [...s.options].forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.textContent=o.text;b.setAttribute('role','radio');
-   b.onclick=()=>{s.selectedIndex=i;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}));sync()};d.appendChild(b)});
-  s.style.display='none';s.after(d);segs.push([s,d])});
+   b.onclick=()=>{s.selectedIndex=i;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}));sync()};d.appendChild(b)});sync()}
+ document.querySelectorAll('select').forEach(s=>{
+  const d=document.createElement('div');d.className='seg';d.setAttribute('role','radiogroup');
+  s.style.display='none';s.after(d);segs.push([s,d]);fill(s,d);
+  new MutationObserver(()=>fill(s,d)).observe(s,{childList:true})});
  function sync(){segs.forEach(([s,d])=>[...d.children].forEach((b,i)=>{const on=s.selectedIndex===i;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)}))}
  sync();setInterval(sync,300);
 })();
